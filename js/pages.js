@@ -35,7 +35,7 @@ window.KratonFlipbook.Pages = (function () {
                   Buka Buku ▶
                 </button>
                 <div class="cover-meta" style="margin-top:10px">
-                  <strong>Matematika Fase B (Kelas IV SD/MI)</strong><br/>
+                  <strong>Mengenal Sudut di Sekitar Kita • Fase C (Kelas V SD)</strong><br/>
                   <span>Motif Sampul: Batik Parang Rusak • Edisi Interaktif Heyzine</span>
                 </div>
               </div>
@@ -70,8 +70,8 @@ window.KratonFlipbook.Pages = (function () {
               <div class="kraton-card gold-accent">
                 <h3>Identitas Bahan Ajar</h3>
                 <ul>
-                  <li><strong>Mata Pelajaran:</strong> Matematika (Geometri — Pengukuran Sudut)</li>
-                  <li><strong>Fase / Kelas:</strong> Fase B / Kelas IV SD</li>
+                  <li><strong>Mata Pelajaran:</strong> Mengenal Sudut di Sekitar Kita</li>
+                  <li><strong>Fase / Kelas:</strong> Fase C / Kelas V SD</li>
                   <li><strong>Alokasi Waktu:</strong> 2 × 35 Menit (1 Pertemuan)</li>
                   <li><strong>Tujuan Pembelajaran:</strong> Peserta didik mampu mengenali bagian sudut, membedakan jenis sudut, serta mengukur sudut menggunakan busur derajat.</li>
                 </ul>
@@ -522,7 +522,7 @@ window.KratonFlipbook.Pages = (function () {
             <div class="kraton-card gold-accent">
               <h3>Daftar Pustaka</h3>
               <ul>
-                <li>Kemendikbudristek. (2022). <em>Buku Panduan Guru Matematika untuk SD/MI Kelas IV Kurikulum Merdeka</em>. Jakarta.</li>
+                <li>Kemendikbudristek. (2022). <em>Buku Panduan Guru Matematika untuk SD/MI Kelas V Kurikulum Merdeka</em>. Jakarta.</li>
                 <li>Wibowo, H. J., dkk. <em>Arsitektur Tradisional Daerah Istimewa Yogyakarta</em>. Depdikbud.</li>
                 <li>Kraton Ngayogyakarta Hadiningrat — Dokumentasi Bangsal Kencono &amp; Seni Batik Parang.</li>
               </ul>
