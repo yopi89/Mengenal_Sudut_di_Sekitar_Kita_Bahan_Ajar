@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flipbook Bahan Ajar Guru — Mengenal Sudut di Sekitar Kita | Tema Kraton Yogyakarta</title>
+  <meta name="description" content="Flipbook Bahan Ajar Guru interaktif ala Heyzine bertema Kraton Yogyakarta untuk materi Mengenal Sudut di Sekitar Kita." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Subtle Kawung Background Watermark -->
+    <div class="stage-bg-pattern" aria-hidden="true"></div>
+
+    <!-- Top Heyzine-Style Royal Header -->
+    <header class="top-bar" role="banner">
+      <div class="brand-group">
+        <button id="btn-home-top" class="gold-icon-btn" title="Kembali ke Sampul (Home)" aria-label="Home ke Sampul">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+          </svg>
+        </button>
+        <div class="brand-text">
+          <span class="brand-kicker">Bahan Ajar Guru • Kraton Yogyakarta</span>
+          <h1 class="brand-title">Mengenal Sudut di Sekitar Kita</h1>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div class="page-pill" title="Posisi Halaman">
+          <span id="page-indicator-text">Sampul (1 / 12)</span>
+        </div>
+
+        <div class="toolbar-divider"></div>
+
+        <!-- Audio Narasi ('Klik') Button -->
+        <button id="btn-audio-toggle" class="tool-btn audio-btn" title="Putar / Hentikan Audio Narasi Halaman ('Klik')" aria-pressed="false">
+          <svg class="icon-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <span class="btn-label">Narasi 'Klik'</span>
+        </button>
+
+        <!-- Zoom Controls -->
+        <div class="zoom-group" role="group" aria-label="Kontrol Zoom">
+          <button id="btn-zoom-out" class="tool-btn icon-only" title="Perkecil (Zoom Out)" aria-label="Perkecil">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              <line x1="8" y1="11" x2="14" y2="11" />
+            </svg>
+          </button>
+          <button id="btn-zoom-reset" class="zoom-readout" title="Reset Zoom 100%">100%</button>
+          <button id="btn-zoom-in" class="tool-btn icon-only" title="Perbesar (Zoom In)" aria-label="Perbesar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              <line x1="11" y1="8" x2="11" y2="14" />
+              <line x1="8" y1="11" x2="14" y2="11" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Coret-Coret (Annotation) Toggle -->
+        <button id="btn-draw-toggle" class="tool-btn" title="Mode Coret-Coret (Pena Mengajar)" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+          </svg>
+          <span class="btn-label">Coret-Coret</span>
+        </button>
+
+        <!-- Daftar Isi (Kanan) Toggle -->
+        <button id="btn-toc-toggle" class="tool-btn" title="Buka / Tutup Daftar Isi di Kanan" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6" />
+            <line x1="8" y1="12" x2="21" y2="12" />
+            <line x1="8" y1="18" x2="21" y2="18" />
+            <line x1="3" y1="6" x2="3.01" y2="6" />
+            <line x1="3" y1="12" x2="3.01" y2="12" />
+            <line x1="3" y1="18" x2="3.01" y2="18" />
+          </svg>
+          <span class="btn-label">Daftar Isi</span>
+        </button>
+
+        <!-- Fullscreen Button -->
+        <button id="btn-fullscreen" class="tool-btn icon-only" title="Layar Penuh (Fullscreen)" aria-label="Layar Penuh">
+          <svg class="icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9" />
+            <polyline points="9 21 3 21 3 15" />
+            <line x1="21" y1="3" x2="14" y2="10" />
+            <line x1="3" y1="21" x2="10" y2="14" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Floating Coret-Coret Palette Bar (Visible when Draw Mode Active) -->
+    <div id="draw-toolbar" class="draw-toolbar hidden" role="toolbar" aria-label="Alat Coret-Coret">
+      <div class="draw-section">
+        <button class="draw-mode-btn active" data-mode="pen" title="Pena Biasa">✏️ Pena</button>
+        <button class="draw-mode-btn" data-mode="highlighter" title="Stabilo Transparan">🖍️ Stabilo</button>
+        <button class="draw-mode-btn" data-mode="eraser" title="Penghapus">🧽 Hapus</button>
+      </div>
+      <div class="draw-divider"></div>
+      <div class="draw-section colors">
+        <button class="color-swatch active" data-color="#b91c1c" style="background:#b91c1c" title="Merah Batik"></button>
+        <button class="color-swatch" data-color="#d4af37" style="background:#d4af37" title="Emas Kraton"></button>
+        <button class="color-swatch" data-color="#1e3f2b" style="background:#1e3f2b" title="Hijau Keraton"></button>
+        <button class="color-swatch" data-color="#1d4ed8" style="background:#1d4ed8" title="Biru Nila"></button>
+        <button class="color-swatch" data-color="#1c1917" style="background:#1c1917" title="Tinta Hitam"></button>
+      </div>
+      <div class="draw-divider"></div>
+      <div class="draw-section sizes">
+        <label class="size-label">Tebal
+          <input id="draw-size" type="range" min="2" max="18" value="4" />
+        </label>
+      </div>
+      <div class="draw-divider"></div>
+      <div class="draw-section">
+        <button id="btn-draw-undo" class="draw-action-btn" title="Urungkan Coretan Terakhir">↶ Undo</button>
+        <button id="btn-draw-clear" class="draw-action-btn danger" title="Bersihkan Coretan di Halaman Ini">🗑️ Bersihkan</button>
+        <button id="btn-draw-done" class="draw-action-btn gold" title="Selesai Mencoret">✓ Selesai</button>
+      </div>
+    </div>
+
+    <!-- Main Workspace: Flipbook Stage + Right-Side Daftar Isi -->
+    <div class="workspace-body">
+      <main class="flipbook-viewport" id="flipbook-viewport">
+        <!-- Gold Left Arrow -->
+        <button id="btn-prev-arrow" class="gold-nav-arrow left" title="Halaman Sebelumnya" aria-label="Halaman Sebelumnya">
+          <span class="arrow-ring">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </span>
+        </button>
+
+        <!-- Zoomable & Pannable Book Wrapper -->
+        <div id="book-zoom-stage" class="book-zoom-stage">
+          <div id="book-container" class="book-container mode-cover-front">
+            <!-- Left Book Page Slot -->
+            <div class="book-slot left-slot" id="left-slot">
+              <div class="page-sheet" id="left-page-content"></div>
+              <div class="page-spine-shadow left-shadow"></div>
+            </div>
+
+            <!-- Book Center Spine -->
+            <div class="book-spine" id="book-spine" aria-hidden="true"></div>
+
+            <!-- Right Book Page Slot -->
+            <div class="book-slot right-slot" id="right-slot">
+              <div class="page-sheet" id="right-page-content"></div>
+              <div class="page-spine-shadow right-shadow"></div>
+            </div>
+
+            <!-- 3D Flipping Leaf Overlay -->
+            <div id="flip-leaf" class="flip-leaf hidden" aria-hidden="true">
+              <div class="flip-face flip-front" id="flip-front"></div>
+              <div class="flip-face flip-back" id="flip-back"></div>
+            </div>
+
+            <!-- Coret-Coret Drawing Canvas Overlay -->
+            <canvas id="annotation-canvas" class="annotation-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Gold Right Arrow -->
+        <button id="btn-next-arrow" class="gold-nav-arrow right" title="Halaman Berikutnya" aria-label="Halaman Berikutnya">
+          <span class="arrow-ring">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </span>
+        </button>
+
+        <!-- Audio Narration Floating Bar ('Klik') -->
+        <div id="audio-banner" class="audio-banner hidden" role="status" aria-live="polite">
+          <div class="audio-wave" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div class="audio-banner-text">
+            <strong id="audio-banner-title">Narasi Audio Aktif</strong>
+            <p id="audio-banner-subtitle">Membacakan ringkasan halaman...</p>
+          </div>
+          <button id="btn-audio-stop" class="audio-stop-btn" title="Hentikan Narasi">Hentikan</button>
+        </div>
+
+        <!-- Quick Hint Pill on Cover -->
+        <div id="cover-hint" class="cover-hint">
+          <span>✨ Klik panah emas atau geser halaman untuk membuka buku</span>
+        </div>
+      </main>
+
+      <!-- Right-Side Table of Contents (Daftar Isi di Kanan) -->
+      <aside id="toc-sidebar" class="toc-sidebar" aria-label="Daftar Isi di Kanan">
+        <div class="toc-header">
+          <div class="toc-title-wrap">
+            <span class="toc-ornament">❖</span>
+            <div>
+              <h2>Daftar Isi</h2>
+              <small>Navigasi Bahan Ajar</small>
+            </div>
+          </div>
+          <button id="btn-toc-close" class="toc-close-btn" title="Tutup Daftar Isi" aria-label="Tutup Daftar Isi">✕</button>
+        </div>
+
+        <div class="toc-quick-actions">
+          <button id="btn-toc-home" class="toc-home-pill">
+            <span>🏠</span> Sampul Batik Parang
+          </button>
+        </div>
+
+        <nav class="toc-list" id="toc-list" aria-label="Daftar Halaman">
+          <!-- Populated dynamically from pages data -->
+        </nav>
+
+        <div class="toc-footer">
+          <div class="toc-tip">
+            <strong>Tips Guru:</strong> Klik ikon <em>🔊 Klik</em> di setiap halaman untuk memutar audio narasi materi.
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Heyzine Floating Dock -->
+    <footer class="bottom-dock" role="contentinfo">
+      <div class="dock-inner">
+        <button id="btn-home-dock" class="dock-gold-home" title="Home — Kembali ke Sampul">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+          </svg>
+          <span>Home</span>
+        </button>
+
+        <button id="btn-prev-dock" class="dock-arrow" title="Sebelumnya" aria-label="Halaman Sebelumnya">◀</button>
+
+        <div class="scrubber-wrap">
+          <input id="page-scrubber" type="range" min="1" max="12" value="1" aria-label="Pilih Halaman" />
+          <span id="dock-page-label" class="dock-page-label">1 / 12</span>
+        </div>
+
+        <button id="btn-next-dock" class="dock-arrow" title="Berikutnya" aria-label="Halaman Berikutnya">▶</button>
+
+        <div class="dock-sep"></div>
+
+        <button id="btn-klik-sfx" class="dock-pill" title="Suara Efek Klik & Balik Halaman">
+          <span id="sfx-icon">🔔</span> <span id="sfx-label">Suara 'Klik': ON</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Scripts (deferred, non-module so file:// and http:// both work cleanly) -->
+  <script src="js/illustrations.js" defer></script>
+  <script src="js/audio.js" defer></script>
+  <script src="js/pages.js" defer></script>
+  <script src="js/draw.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
