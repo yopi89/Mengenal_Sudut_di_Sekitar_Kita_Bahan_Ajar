@@ -887,6 +887,35 @@ body {
   display: none;
 }
 
+.autoplay-unlock-pill {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 32;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1.5px solid var(--gold-bright);
+  background: linear-gradient(145deg, #f3d778, #c49420);
+  color: #241207;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55), 0 0 18px rgba(244, 216, 122, 0.5);
+  animation: pulseUnlock 1.8s ease-in-out infinite;
+  max-width: 92%;
+}
+
+.autoplay-unlock-pill.hidden {
+  display: none;
+}
+
+@keyframes pulseUnlock {
+  0%, 100% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(1.04); }
+}
+
 /* ================= BOTTOM HEYZINE DOCK ================= */
 .bottom-dock {
   position: relative;
@@ -985,6 +1014,12 @@ body {
 .dock-pill:hover {
   border-color: var(--gold-bright);
   background: rgba(212, 175, 55, 0.16);
+}
+
+.dock-pill.active {
+  border-color: var(--gold-bright);
+  background: rgba(212, 175, 55, 0.24);
+  color: var(--gold-bright);
 }
 
 /* ================= BOOK PAGE TYPOGRAPHY & KRATON DESIGN ================= */
@@ -1544,8 +1579,12 @@ body {
     height: 18px;
   }
   .dock-sep,
-  .dock-pill {
+  #btn-klik-sfx {
     display: none;
+  }
+  #btn-auto-narrate {
+    padding: 5px 9px;
+    font-size: 11px;
   }
   .dock-gold-home span {
     display: none;

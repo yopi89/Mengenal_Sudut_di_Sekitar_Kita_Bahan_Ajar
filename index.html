@@ -192,6 +192,11 @@
           <button id="btn-audio-stop" class="audio-stop-btn" title="Hentikan Narasi">Hentikan</button>
         </div>
 
+        <!-- Prompt jika browser memblokir autoplay suara saat web pertama dibuka -->
+        <button id="autoplay-unlock-pill" class="autoplay-unlock-pill hidden" type="button">
+          🔊 Ketuk di sini (atau di mana saja) untuk mulai Audio Narasi
+        </button>
+
         <!-- Quick Hint Pill on Cover -->
         <div id="cover-hint" class="cover-hint">
           <span>✨ Klik panah emas atau geser halaman untuk membuka buku</span>
@@ -250,6 +255,10 @@
         <button id="btn-next-dock" class="dock-arrow" title="Berikutnya" aria-label="Halaman Berikutnya">▶</button>
 
         <div class="dock-sep"></div>
+
+        <button id="btn-auto-narrate" class="dock-pill active" title="Bacakan otomatis setiap buka & ganti halaman" aria-pressed="true">
+          <span id="auto-narrate-icon">🔊</span> <span id="auto-narrate-label">Auto-Baca: ON</span>
+        </button>
 
         <button id="btn-klik-sfx" class="dock-pill" title="Suara Efek Klik & Balik Halaman">
           <span id="sfx-icon">🔔</span> <span id="sfx-label">Suara 'Klik': ON</span>

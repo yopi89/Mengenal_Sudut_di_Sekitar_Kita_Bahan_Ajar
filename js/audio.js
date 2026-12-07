@@ -6,6 +6,9 @@ window.KratonFlipbook.Audio = (function () {
   var isSpeaking = false;
   var currentUtterance = null;
   var stateListener = null;
+  var blockedListener = null;
+  var fallbackTimer = null;
+  var autoplayCheckTimer = null;
 
   function ensureContext() {
     if (!audioCtx) {
@@ -20,10 +23,18 @@ window.KratonFlipbook.Audio = (function () {
     return audioCtx;
   }
 
+  function unlock() {
+    var ctx = ensureContext();
+    if (ctx && ctx.state === 'suspended') {
+      return ctx.resume().catch(function () {});
+    }
+    return Promise.resolve();
+  }
+
   function playClick() {
     if (!sfxEnabled) return;
     var ctx = ensureContext();
-    if (!ctx) return;
+    if (!ctx || ctx.state === 'suspended') return;
 
     var now = ctx.currentTime;
     var osc = ctx.createOscillator();
@@ -44,7 +55,7 @@ window.KratonFlipbook.Audio = (function () {
   function playFlip() {
     if (!sfxEnabled) return;
     var ctx = ensureContext();
-    if (!ctx) return;
+    if (!ctx || ctx.state === 'suspended') return;
 
     var now = ctx.currentTime;
     var bufferSize = Math.floor(ctx.sampleRate * 0.14);
@@ -71,7 +82,7 @@ window.KratonFlipbook.Audio = (function () {
   function playChime(correct) {
     if (!sfxEnabled) return;
     var ctx = ensureContext();
-    if (!ctx) return;
+    if (!ctx || ctx.state === 'suspended') return;
 
     var now = ctx.currentTime;
     var freqs = correct ? [523.25, 659.25, 783.99] : [310, 240];
@@ -96,6 +107,12 @@ window.KratonFlipbook.Audio = (function () {
     }
   }
 
+  function notifyBlocked(blocked) {
+    if (typeof blockedListener === 'function') {
+      blockedListener(!!blocked);
+    }
+  }
+
   function pickIndonesianVoice() {
     if (!('speechSynthesis' in window)) return null;
     var voices = window.speechSynthesis.getVoices() || [];
@@ -107,7 +124,22 @@ window.KratonFlipbook.Audio = (function () {
     return voices[0] || null;
   }
 
+  // Pre-warm voices list in Chrome/Edge
+  if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+    window.speechSynthesis.onvoiceschanged = function () {
+      pickIndonesianVoice();
+    };
+  }
+
   function stop() {
+    if (fallbackTimer) {
+      clearTimeout(fallbackTimer);
+      fallbackTimer = null;
+    }
+    if (autoplayCheckTimer) {
+      clearTimeout(autoplayCheckTimer);
+      autoplayCheckTimer = null;
+    }
     if ('speechSynthesis' in window) {
       try {
         window.speechSynthesis.cancel();
@@ -117,8 +149,11 @@ window.KratonFlipbook.Audio = (function () {
     notifyState(false, '', '');
   }
 
-  function speak(title, text) {
-    playClick();
+  function speak(title, text, opts) {
+    opts = opts || {};
+    if (!opts.skipClickSfx && !opts.isAuto) {
+      playClick();
+    }
     stop();
 
     if (!text) return;
@@ -127,6 +162,7 @@ window.KratonFlipbook.Audio = (function () {
 
     if ('speechSynthesis' in window) {
       try {
+        var started = false;
         var utter = new SpeechSynthesisUtterance(text);
         utter.lang = 'id-ID';
         utter.rate = 0.98;
@@ -134,25 +170,55 @@ window.KratonFlipbook.Audio = (function () {
         var voice = pickIndonesianVoice();
         if (voice) utter.voice = voice;
 
-        utter.onend = function () {
-          currentUtterance = null;
-          notifyState(false, '', '');
+        utter.onstart = function () {
+          started = true;
+          if (autoplayCheckTimer) {
+            clearTimeout(autoplayCheckTimer);
+            autoplayCheckTimer = null;
+          }
+          notifyBlocked(false);
         };
-        utter.onerror = function () {
+
+        utter.onend = function () {
+          if (autoplayCheckTimer) {
+            clearTimeout(autoplayCheckTimer);
+            autoplayCheckTimer = null;
+          }
           currentUtterance = null;
           notifyState(false, '', '');
         };
 
+        utter.onerror = function (ev) {
+          if (autoplayCheckTimer) {
+            clearTimeout(autoplayCheckTimer);
+            autoplayCheckTimer = null;
+          }
+          currentUtterance = null;
+          notifyState(false, '', '');
+          if (opts.isAuto && ev && (ev.error === 'not-allowed' || ev.error === 'interrupted')) {
+            notifyBlocked(true);
+          }
+        };
+
         currentUtterance = utter;
         window.speechSynthesis.speak(utter);
+
+        // If browser silently blocks autoplay on initial load, detect when speech never starts
+        if (opts.isAuto) {
+          autoplayCheckTimer = setTimeout(function () {
+            if (!started && !window.speechSynthesis.speaking) {
+              notifyState(false, '', '');
+              notifyBlocked(true);
+            }
+          }, 550);
+        }
       } catch (err) {
-        // Fallback timer if SpeechSynthesis throws
-        setTimeout(function () {
+        fallbackTimer = setTimeout(function () {
           notifyState(false, '', '');
         }, 4500);
       }
     } else {
-      setTimeout(function () {
+      fallbackTimer = setTimeout(function () {
         notifyState(false, '', '');
       }, 4500);
     }
@@ -174,7 +240,12 @@ window.KratonFlipbook.Audio = (function () {
     stateListener = fn;
   }
 
+  function onAutoplayBlocked(fn) {
+    blockedListener = fn;
+  }
+
   return {
+    unlock: unlock,
     playClick: playClick,
     playFlip: playFlip,
     playChime: playChime,
@@ -183,6 +254,7 @@ window.KratonFlipbook.Audio = (function () {
     setSfxEnabled: setSfxEnabled,
     isSfxEnabled: isSfxEnabled,
     getIsSpeaking: getIsSpeaking,
-    onStateChange: onStateChange
+    onStateChange: onStateChange,
+    onAutoplayBlocked: onAutoplayBlocked
   };
 })();

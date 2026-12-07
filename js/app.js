@@ -22,6 +22,11 @@
   var panStartY = 0;
   var lastModeSingle = null;
 
+  // Auto-narration state
+  var autoNarrateEnabled = true;
+  var autoNarrateTimer = null;
+  var pendingInitialUnlock = false;
+
   // DOM References
   var bookContainer = document.getElementById('book-container');
   var bookZoomStage = document.getElementById('book-zoom-stage');
@@ -50,6 +55,10 @@
   var audioBannerTitle = document.getElementById('audio-banner-title');
   var audioBannerSubtitle = document.getElementById('audio-banner-subtitle');
   var btnAudioStop = document.getElementById('btn-audio-stop');
+  var autoplayUnlockPill = document.getElementById('autoplay-unlock-pill');
+  var btnAutoNarrate = document.getElementById('btn-auto-narrate');
+  var autoNarrateIcon = document.getElementById('auto-narrate-icon');
+  var autoNarrateLabel = document.getElementById('auto-narrate-label');
   var btnKlikSfx = document.getElementById('btn-klik-sfx');
   var sfxIcon = document.getElementById('sfx-icon');
   var sfxLabel = document.getElementById('sfx-label');
@@ -219,6 +228,7 @@
     var dir = clamped > currentPage ? 'next' : clamped < currentPage ? 'prev' : null;
     currentPage = clamped;
 
+    cancelAutoNarration();
     if (AudioMgr.getIsSpeaking()) {
       AudioMgr.stop();
     }
@@ -228,6 +238,9 @@
       return;
     }
     renderView(dir, prevView);
+    if (autoNarrateEnabled) {
+      scheduleAutoNarration(dir ? 540 : 180);
+    }
   }
 
   function stepNext() {
@@ -366,8 +379,25 @@
     }
   }
 
-  function speakCurrentView() {
-    if (AudioMgr.getIsSpeaking()) {
+  function cancelAutoNarration() {
+    if (autoNarrateTimer) {
+      clearTimeout(autoNarrateTimer);
+      autoNarrateTimer = null;
+    }
+  }
+
+  function scheduleAutoNarration(delayMs) {
+    cancelAutoNarration();
+    if (!autoNarrateEnabled) return;
+    autoNarrateTimer = setTimeout(function () {
+      autoNarrateTimer = null;
+      speakCurrentView({ isAuto: true });
+    }, delayMs || 380);
+  }
+
+  function speakCurrentView(opts) {
+    opts = opts || {};
+    if (!opts.isAuto && AudioMgr.getIsSpeaking()) {
       AudioMgr.playClick();
       AudioMgr.stop();
       return;
@@ -385,7 +415,7 @@
       title = pSingle.narrationTitle;
       textParts.push(pSingle.narration);
     }
-    AudioMgr.speak(title, textParts.join(' '));
+    AudioMgr.speak(title, textParts.join(' '), opts);
   }
 
   function getAngleTypeName(deg) {
@@ -417,6 +447,7 @@
       // Speak page button ('Klik Narasi')
       var speakPageBtn = e.target.closest('[data-speak-page]');
       if (speakPageBtn) {
+        cancelAutoNarration();
         var pNum = Number(speakPageBtn.getAttribute('data-speak-page'));
         var pObj = Pages.getPage(pNum);
         if (pObj) {
@@ -428,6 +459,7 @@
       // Custom angle card click ('Klik')
       var speakCustom = e.target.closest('[data-speak-custom]');
       if (speakCustom) {
+        cancelAutoNarration();
         AudioMgr.speak(
           speakCustom.getAttribute('data-speak-title') || 'Penjelasan Sudut',
           speakCustom.getAttribute('data-speak-custom')
@@ -489,8 +521,12 @@
       goToPage(Number(pageScrubber.value));
     });
 
-    btnAudioToggle.addEventListener('click', speakCurrentView);
+    btnAudioToggle.addEventListener('click', function () {
+      cancelAutoNarration();
+      speakCurrentView({ isAuto: false });
+    });
     btnAudioStop.addEventListener('click', function () {
+      cancelAutoNarration();
       AudioMgr.playClick();
       AudioMgr.stop();
     });
@@ -499,8 +535,63 @@
       btnAudioToggle.setAttribute('aria-pressed', String(st.active));
       audioBanner.classList.toggle('hidden', !st.active);
       if (st.active) {
+        autoplayUnlockPill.classList.add('hidden');
         audioBannerTitle.textContent = st.title || 'Narasi Audio';
         audioBannerSubtitle.textContent = st.text || '';
+      }
+    });
+
+    AudioMgr.onAutoplayBlocked(function (blocked) {
+      pendingInitialUnlock = blocked && autoNarrateEnabled;
+      autoplayUnlockPill.classList.toggle('hidden', !pendingInitialUnlock);
+    });
+
+    function handleFirstUnlock(e) {
+      AudioMgr.unlock();
+      if (!pendingInitialUnlock) return;
+      pendingInitialUnlock = false;
+      autoplayUnlockPill.classList.add('hidden');
+
+      var target = e && e.target;
+      var willTriggerOwnSpeech =
+        target &&
+        target.closest &&
+        target.closest(
+          '#btn-next-arrow, #btn-prev-arrow, #btn-next-dock, #btn-prev-dock, [data-goto-page], .toc-item, #page-scrubber, #btn-audio-toggle, #btn-auto-narrate, [data-speak-page], [data-speak-custom]'
+        );
+
+      if (!willTriggerOwnSpeech && autoNarrateEnabled) {
+        speakCurrentView({ isAuto: false });
+      }
+    }
+
+    autoplayUnlockPill.addEventListener('click', function (e) {
+      e.stopPropagation();
+      pendingInitialUnlock = false;
+      autoplayUnlockPill.classList.add('hidden');
+      AudioMgr.unlock().then(function () {
+        speakCurrentView({ isAuto: false });
+      });
+    });
+
+    document.addEventListener('pointerdown', handleFirstUnlock, { passive: true });
+    document.addEventListener('keydown', handleFirstUnlock, { passive: true });
+
+    btnAutoNarrate.addEventListener('click', function () {
+      autoNarrateEnabled = !autoNarrateEnabled;
+      AudioMgr.playClick();
+      btnAutoNarrate.classList.toggle('active', autoNarrateEnabled);
+      btnAutoNarrate.setAttribute('aria-pressed', String(autoNarrateEnabled));
+      autoNarrateIcon.textContent = autoNarrateEnabled ? '🔊' : '🔇';
+      autoNarrateLabel.textContent = autoNarrateEnabled ? 'Auto-Baca: ON' : 'Auto-Baca: OFF';
+
+      if (autoNarrateEnabled) {
+        speakCurrentView({ isAuto: false, skipClickSfx: true });
+      } else {
+        cancelAutoNarration();
+        pendingInitialUnlock = false;
+        autoplayUnlockPill.classList.add('hidden');
+        AudioMgr.stop();
       }
     });
 
@@ -701,6 +792,11 @@
     bindBookContentDelegation();
     bindGlobalEvents();
     renderView(null, null);
+
+    // Langsung coba bacakan halaman sampul saat web dibuka
+    if (autoNarrateEnabled) {
+      scheduleAutoNarration(320);
+    }
   }
 
   document.addEventListener('DOMContentLoaded', init);
